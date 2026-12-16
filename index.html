@@ -4,8 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>OpenTV — Películas, series, anime y TV en vivo</title>
-  <meta name="description" content="OpenTV: películas, series, anime, Kids y TV en vivo para Android, Android TV, Fire TV y Windows." />
+  <meta name="description" content="OpenTV: películas, series, anime, Kids y TV en vivo para Android, Android TV, Fire TV, Windows y la web." />
   <meta name="theme-color" content="#0E0E11" />
+  <link rel="preconnect" href="https://image.tmdb.org" crossorigin />
+  <link rel="dns-prefetch" href="https://image.tmdb.org" />
   <style>
     :root {
       --bg: #0e0e11;
@@ -41,7 +43,7 @@
       backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
       transition: background .2s, color .2s;
     }
-    .top-cta:hover { background: #fff; color: #0e0e11; }
+    .top-cta:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.6); }
 
     /* ---------- Hero ---------- */
     .hero {
@@ -55,21 +57,22 @@
       transform: rotate(-9deg) scale(1.08);
       pointer-events: none;
     }
-    .col { flex: 1 1 0; max-width: 190px; min-width: 0; animation: up var(--d, 60s) linear infinite; will-change: transform; }
+    .col { flex: 1 1 0; max-width: 190px; min-width: 0; animation: up var(--d, 90s) linear infinite; will-change: transform; }
     .col:nth-child(even) { animation-direction: reverse; }
     .col-in { display: flex; flex-direction: column; gap: clamp(8px, 1.4vw, 16px); padding-bottom: clamp(8px, 1.4vw, 16px); }
     @keyframes up { from { transform: translate3d(0,0,0); } to { transform: translate3d(0,-50%,0); } }
+    /* Monochrome posters: the filter is painted once per image (columns are their own layers). */
     .p {
       width: 100%; aspect-ratio: 2/3; border-radius: 10px; object-fit: cover; display: block;
-      background: linear-gradient(135deg,#1c1c23,#131318); opacity: .8;
+      background: #17171c; opacity: .35; filter: grayscale(1) contrast(1.05);
+      transition: opacity .9s ease;
     }
-    .p.ph { animation: shimmer 2.4s ease-in-out infinite; }
-    @keyframes shimmer { 0%,100% { opacity: .35; } 50% { opacity: .6; } }
+    .p.ok { opacity: .55; }
 
     .shade {
       position: absolute; inset: 0; z-index: 1;
       background:
-        radial-gradient(ellipse 80% 55% at 50% 48%, rgba(14,14,17,.92) 0%, rgba(14,14,17,.7) 55%, rgba(14,14,17,.35) 100%),
+        radial-gradient(ellipse 80% 55% at 50% 48%, rgba(14,14,17,.94) 0%, rgba(14,14,17,.76) 55%, rgba(14,14,17,.45) 100%),
         linear-gradient(180deg, rgba(14,14,17,.7) 0%, transparent 28%, transparent 62%, #0e0e11 100%);
     }
     .hero-body { position: relative; z-index: 2; width: 100%; max-width: 860px; padding: 110px var(--pad) 96px; }
@@ -78,8 +81,7 @@
       display: inline-flex; align-items: center; gap: 9px; margin-bottom: 22px;
       font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted);
     }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px #fff; animation: pulse 2.2s ease-in-out infinite; }
-    @keyframes pulse { 0%,100% { opacity: .4; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.2); } }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,.7); }
 
     h1 {
       font-family: "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
@@ -89,30 +91,22 @@
     h1 .w { display: inline-block; opacity: 0; transform: translateY(.5em); animation: wd .8s cubic-bezier(.2,.8,.2,1) forwards; }
     @keyframes wd { to { opacity: 1; transform: none; } }
 
-    .sub { font-size: clamp(16px, 4.2vw, 21px); color: var(--muted); max-width: 460px; margin: 0 auto 34px; }
+    .sub { font-size: clamp(16px, 4.2vw, 21px); color: var(--muted); max-width: 540px; margin: 0 auto 34px; }
 
     .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 34px; }
-    .chip { font-size: 13px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(14,14,17,.5); color: rgba(255,255,255,.82); }
+    .chip { font-size: 13px; padding: 5px 13px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
 
     .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
     .btn {
       position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center;
       height: 54px; padding: 0 30px; border-radius: 999px; font-size: 15.5px; font-weight: 600; cursor: pointer;
-      transition: transform .2s, background .2s, border-color .2s;
+      transition: background .2s, border-color .2s, color .2s;
     }
-    .btn:hover { transform: translateY(-2px); }
     .btn-w { background: #fff; color: #0e0e11; border: 1px solid #fff; }
-    .btn-w::after {
-      content: ""; position: absolute; top: 0; left: -120%; width: 55%; height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(0,0,0,.1), transparent); transform: skewX(-20deg); transition: left .6s;
-    }
-    .btn-w:hover::after { left: 140%; }
-    .btn-o { background: rgba(14,14,17,.45); border: 1px solid rgba(255,255,255,.3); }
+    .btn-w:hover { background: rgba(255,255,255,.86); }
+    .btn-o { background: transparent; border: 1px solid rgba(255,255,255,.28); }
     .btn-o:hover { border-color: #fff; background: rgba(255,255,255,.08); }
 
-    .scroll-hint { position: absolute; z-index: 2; bottom: max(22px, env(safe-area-inset-bottom)); left: 50%; width: 22px; height: 36px; margin-left: -11px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 12px; }
-    .scroll-hint::after { content: ""; position: absolute; top: 7px; left: 50%; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: #fff; animation: sc 1.8s ease-in-out infinite; }
-    @keyframes sc { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
 
     /* ---------- Sections ---------- */
     .wrap { max-width: 1040px; margin: 0 auto; padding: 0 var(--pad); }
@@ -124,24 +118,23 @@
     }
 
     /* Devices (no cards) */
-    .devices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+    .devices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
     .dev { text-align: left; }
-    .dev svg { width: 38px; height: 38px; stroke: #fff; fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 14px; opacity: .92; transition: transform .3s; }
-    .dev:hover svg { transform: translateY(-4px); }
+    .dev svg { width: 38px; height: 38px; stroke: #fff; fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 14px; opacity: .85; }
     .dev b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
     .dev span { font-size: 14px; color: var(--muted); }
 
     /* Features */
-    .feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(28px, 5vw, 56px); border-top: 1px solid var(--line); padding-top: 36px; }
+    .feats { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(30px, 5vw, 48px) clamp(28px, 6vw, 72px); border-top: 1px solid var(--line); padding-top: 36px; }
     .feat i { font-style: normal; font-family: ui-monospace,Consolas,monospace; font-size: 12.5px; color: var(--faint); display: block; margin-bottom: 12px; }
     .feat h3 { font-size: clamp(19px, 4.6vw, 23px); font-weight: 600; letter-spacing: -.02em; margin-bottom: 8px; }
     .feat p { font-size: 15px; color: var(--muted); }
 
     /* Marquee */
     .marq { border-block: 1px solid var(--line); padding: 18px 0; overflow: hidden; }
-    .marq-t { display: flex; width: max-content; animation: mq 34s linear infinite; }
-    .marq-i { display: inline-flex; align-items: center; gap: 26px; padding-right: 26px; font-size: clamp(17px, 4.4vw, 24px); font-weight: 600; letter-spacing: -.015em; color: rgba(255,255,255,.44); white-space: nowrap; }
-    .marq-i::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.3); }
+    .marq-t { display: flex; width: max-content; animation: mq 70s linear infinite; }
+    .marq-i { display: inline-flex; align-items: center; gap: 26px; padding-right: 26px; font-size: clamp(17px, 4.4vw, 24px); font-weight: 600; letter-spacing: -.015em; color: rgba(255,255,255,.3); white-space: nowrap; }
+    .marq-i::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,.2); }
     @keyframes mq { to { transform: translateX(-50%); } }
 
     /* Download */
@@ -176,10 +169,9 @@
       .row .r { justify-content: space-between; }
       .row .r .btn { width: 100%; }
       .top-cta { padding: 8px 15px; font-size: 13px; }
-      .scroll-hint { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
-      .col, .marq-t, .dot, .p.ph, .scroll-hint::after { animation: none; }
+      .col, .marq-t { animation: none; }
       h1 .w, .rv { opacity: 1; transform: none; animation: none; transition: none; }
     }
   </style>
@@ -205,21 +197,20 @@
         <h1 id="h1">Películas, series, anime y TV en vivo.</h1>
         <p class="sub">Rápida, limpia y sin anuncios. En todas tus pantallas.</p>
         <div class="chips">
-          <span class="chip">Android</span><span class="chip">Android TV</span><span class="chip">Fire TV</span><span class="chip">Windows</span>
+          <span class="chip">Android</span><span class="chip">Android TV</span><span class="chip">Fire TV</span><span class="chip">Windows</span><span class="chip">Web</span>
         </div>
         <div class="actions">
           <a class="btn btn-w" href="#descargar">Obtener OpenTV</a>
           <a class="btn btn-o" href="#firetv">Código Fire TV · 9268084</a>
         </div>
       </div>
-      <div class="scroll-hint" aria-hidden="true"></div>
     </section>
 
     <div class="marq" aria-hidden="true"><div class="marq-t" id="mq"></div></div>
 
     <section class="s">
       <div class="wrap">
-        <div class="label rv">Una app, cuatro pantallas</div>
+        <div class="label rv">Una app, cinco pantallas</div>
         <h2 class="rv">Donde tú veas.</h2>
         <div class="devices">
           <div class="dev rv">
@@ -238,6 +229,10 @@
             <svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="26" rx="3"/><path d="M4 28h40M18 41h12M24 34v7"/></svg>
             <b>Windows</b><span>10 y 11 · 64 bits</span>
           </div>
+          <div class="dev rv">
+            <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19"/><path d="M5 24h38M24 5c5 5.5 7.5 12 7.5 19S29 37.5 24 43M24 5c-5 5.5-7.5 12-7.5 19S19 37.5 24 43"/></svg>
+            <b>Web</b><span>iPhone, iPad, Mac y PC</span>
+          </div>
         </div>
       </div>
     </section>
@@ -246,8 +241,9 @@
       <div class="wrap">
         <div class="feats">
           <div class="feat rv"><i>01</i><h3>Todo en un lugar</h3><p>Películas, series, anime, Kids y TV en vivo con subtítulos en español.</p></div>
-          <div class="feat rv"><i>02</i><h3>Fluida de verdad</h3><p>Nativa y ligera, pensada para correr suave incluso en equipos modestos.</p></div>
-          <div class="feat rv"><i>03</i><h3>Privada y gratis</h3><p>Sin cuentas ni anuncios. Tus perfiles y tu lista viven en tu dispositivo.</p></div>
+          <div class="feat rv"><i>02</i><h3>Se ajusta a tu equipo</h3><p>Al instalarla detecta tu equipo y activa el modo ideal: ligero en equipos sencillos y máxima calidad de imagen en los potentes.</p></div>
+          <div class="feat rv"><i>03</i><h3>Hecha para la tele</h3><p>Cómoda con el control remoto y fluida incluso en un Fire TV Stick de 1 GB.</p></div>
+          <div class="feat rv"><i>04</i><h3>Privada y gratis</h3><p>Sin cuentas ni anuncios. Tus perfiles y tu lista viven en tu dispositivo.</p></div>
         </div>
       </div>
     </section>
@@ -265,6 +261,10 @@
             <div><h3>Android, Android TV y Fire TV</h3><p id="apk-m">APK universal compatible con Android celular, tablet, Android TV y Fire TV (ARM 32/64 bits).</p></div>
             <div class="r"><a id="b-apk" class="btn btn-w" href="https://github.com/TechPointCLN/opentv/releases">Descargar APK</a></div>
           </div>
+          <div class="row rv" id="web">
+            <div><h3>OpenTV Web</h3><p>Desde el navegador en iPhone, iPad, Mac o PC, sin instalar nada. Acceso con código de invitación.</p></div>
+            <div class="r"><a id="b-web" class="btn btn-o" href="https://opentv-web.opentv-xuper-relay.workers.dev" target="_blank" rel="noopener">Abrir OpenTV Web</a></div>
+          </div>
           <div class="row rv" id="firetv">
             <div><h3>Fire TV con Downloader</h3><p>En <b>Downloader</b> escribe el código y pulsa <b>Go</b>.</p></div>
             <div class="r"><span class="code" id="code">9268084</span><button class="link" id="copy" type="button">Copiar</button></div>
@@ -279,7 +279,7 @@
   </main>
 
   <footer>
-    <div class="wrap fi"><span>© 2026 OpenTV · TECHPOINT Software™. Todos los derechos reservados.</span><span>Android · Android TV · Fire TV · Windows</span></div>
+    <div class="wrap fi"><span>© 2026 OpenTV · TECHPOINT Software™. Todos los derechos reservados.</span><span>Android · Android TV · Fire TV · Windows · Web</span></div>
   </footer>
 
   <script>
@@ -298,40 +298,34 @@
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
     // Marquee
-    var words = ['Películas', 'Series', 'Anime', 'Kids', 'TV en vivo', 'Subtítulos', 'Sin anuncios', 'Sin cuentas'];
+    var words = ['Películas', 'Series', 'Anime', 'Kids', 'TV en vivo', 'Subtítulos', 'Web', 'Sin anuncios', 'Sin cuentas'];
     var chunk = words.map(function (t) { return '<span class="marq-i">' + t + '</span>'; }).join('');
     $('mq').innerHTML = chunk + chunk;
 
-    // Poster wall (live posters, placeholders as fallback)
+    // Poster wall: a fixed set of small (w185) TMDB posters. No catalog request on load,
+    // so images start downloading right away; each fades in once decoded.
+    var POSTERS = ["/7WU8xhLhiCYuRB2VcBnUMvo6kST.jpg","/qvbjgZjq4DPNHX2LGaXO6wGrchm.jpg","/bzAtbMrSaZhCNzeAXAwJtUiOhhY.jpg","/qDexFLz8nuIE1Ap1nQn6LLrMQsH.jpg","/fBFjaDWfNslvrs6bJjknmG27wOS.jpg","/jDvblc6nOYnOY21gOADJwxMJMgj.jpg","/s1LNLz3bdDfdjt67YdXXmTPtcp2.jpg","/z5R6J4a1OPuXcB0bIASyikJocNb.jpg","/avCm6vJzdIz9SCIZJ2CuBupGWDQ.jpg","/iHqjtNxzLmfWei4poUdckHmsBBz.jpg","/sRxbUe5FB25Gde0e2FnwwSckpXb.jpg","/8Ah853G7ofCoEnIj9qVwHzhWYzk.jpg","/fayItKZbAVYe5hU0K3nza6RcKHO.jpg","/rS1v2H1q78oW5Q4oyudbvFmTWxx.jpg","/rIrr6Elak31uAw1UlxVC5iiY9jn.jpg","/mNZaZeP0CDPDPxrtfyuoAVzLltb.jpg","/hSfOgxhZu604ZGd2nMYp3EDh6nD.jpg","/5bHjVU75RMNAbfYRZidFwuDjniD.jpg","/8K4lZ5oepk3kArMWfQuqSegxSRe.jpg","/eknMIThHWZCxMzDAcUDk4rK2Wpc.jpg","/e1hj14Ry0CnYeZfcheKbpt2LXXz.jpg","/uRU07zZ0UtyJLXMRej5OPH07cXe.jpg","/mB6FlHFK0A4DPyuGTrlM4QgEkIH.jpg","/26ObrOQzHV9Be2IKZ4uQgWjwnid.jpg","/zFiAQUrWfD0xdQzyMLDEqsKIHVQ.jpg","/9g3aBbdil24htceqmx7xLdFISOj.jpg","/8a2ndG4X5f2ewBsoTjPdlJagunW.jpg","/eBYFDIVNWHEchlLZ9R0bz90Culw.jpg","/bKS2r1QxG3X7rOK9btOEKQhKx8w.jpg","/a2GxWR4986mkv2xBsl4xrf85eHj.jpg","/yzRnj5GMZEjiW9xTGkz8cVNyzH9.jpg","/7H1rEGj8dAhYJKSCpud17m86Ca6.jpg"];
     var wall = $('wall');
-    var posters = [];
+    wall.addEventListener('load', function (e) { if (e.target.classList) e.target.classList.add('ok'); }, true);
     function colCount() { var w = window.innerWidth; return w < 560 ? 4 : w < 1000 ? 5 : 7; }
+    var builtCols = 0;
     function buildWall() {
-      var cols = colCount(), per = 8, html = '';
+      var cols = colCount();
+      if (cols === builtCols) return; // mobile URL-bar resizes must not reload the wall
+      builtCols = cols;
+      var per = 6, html = '';
       for (var c = 0; c < cols; c++) {
         var items = '';
         for (var i = 0; i < per; i++) {
-          var src = posters.length ? posters[(c * per + i) % posters.length] : '';
-          items += src
-            ? '<img class="p" src="' + src + '" alt="" decoding="async" referrerpolicy="no-referrer">'
-            : '<div class="p ph" style="animation-delay:' + ((c + i) % 5 * 0.3) + 's"></div>';
+          var src = 'https://image.tmdb.org/t/p/w185' + POSTERS[(c * per + i * 5) % POSTERS.length];
+          items += '<img class="p" src="' + src + '" alt="" width="185" height="278" decoding="async"' + (i < 3 ? ' fetchpriority="high"' : '') + ' referrerpolicy="no-referrer">';
         }
-        html += '<div class="col" style="--d:' + (46 + (c * 9) % 30) + 's;margin-top:' + (c % 2 ? -70 : 0) + 'px"><div class="col-in">' + items + items + '</div></div>';
+        html += '<div class="col" style="--d:' + (80 + (c * 13) % 40) + 's;margin-top:' + (c % 2 ? -70 : 0) + 'px"><div class="col-in">' + items + items + '</div></div>';
       }
       wall.innerHTML = html;
     }
     buildWall();
     var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(buildWall, 200); });
-
-    function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-    Promise.all([
-      fetch('https://v3-cinemeta.strem.io/catalog/movie/top.json').then(function (r) { return r.json(); }),
-      fetch('https://v3-cinemeta.strem.io/catalog/series/top.json').then(function (r) { return r.json(); })
-    ]).then(function (res) {
-      var all = [];
-      res.forEach(function (d) { (d.metas || []).slice(0, 30).forEach(function (m) { if (m.poster) all.push(m.poster); }); });
-      if (all.length > 8) { posters = shuffle(all); buildWall(); }
-    }).catch(function () {});
 
     // Reveal on scroll
     var els = document.querySelectorAll('.rv');

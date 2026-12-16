@@ -9,7 +9,7 @@ bonito, rápido y pensado para disfrutarse desde el sillón.
 
 **[Descargar OpenTV](https://github.com/TechPointCLN/opentv/releases/latest)** · **[Página oficial](https://techpointcln.github.io/opentv/)**
 
-Windows · Android · Android TV · Fire TV
+Windows · Android · Android TV · Fire TV · Web
 
 </div>
 
@@ -21,7 +21,7 @@ Windows · Android · Android TV · Fire TV
 
 OpenTV es un reproductor de contenido multimedia que reúne todo lo que te gusta ver en un mismo lugar. Abres la app, eliges qué ver y le das *play*. Sin vueltas, sin menús complicados.
 
-Funciona igual de bien en tu computadora, en tu celular y en la tele, con el mismo diseño y la misma comodidad en cada pantalla.
+Funciona igual de bien en tu computadora, en tu celular, en la tele y desde el navegador, con el mismo diseño y la misma comodidad en cada pantalla.
 
 ## Lo que te va a gustar
 
@@ -30,6 +30,9 @@ Películas, series, anime y canales de TV en vivo, con portadas, sinopsis y epis
 
 **✨ Una interfaz que da gusto usar**
 Diseño oscuro y elegante (también hay tema claro), animaciones suaves y seis colores de acento para dejarla a tu gusto.
+
+**⚡ Se ajusta sola a tu equipo**
+Al instalarla, OpenTV revisa tu equipo y activa el modo ideal: **ligero** en teles, celulares y PCs sencillas, y **normal** con imágenes en máxima calidad en equipos potentes. Si quieres, lo cambias en Ajustes.
 
 **📺 Hecho para la tele**
 Se maneja cómodo con el control remoto y va fluido incluso en un Fire TV Stick sencillo.
@@ -64,6 +67,7 @@ No necesitas crear una cuenta: tus perfiles y tu historial se quedan en tu equip
 2. Elige tu versión:
    - **Windows:** descarga `OpenTV-Setup` y ábrelo.
    - **Android, Android TV y Fire TV:** descarga el archivo `.apk` e instálalo.
+   - **Web (iPhone, iPad, Mac o PC):** abre **[OpenTV Web](https://opentv-web.opentv-xuper-relay.workers.dev)** en tu navegador. No se instala nada; se entra con un código de invitación.
 3. ¡Listo! Abre OpenTV, elige tu perfil y a disfrutar.
 
 > En Fire TV y Android TV puedes instalar el `.apk` con la app *Downloader*, escribiendo el enlace de descarga.
@@ -74,7 +78,10 @@ No necesitas crear una cuenta: tus perfiles y tu historial se quedan en tu equip
 Nada. OpenTV es gratis, sin anuncios ni suscripciones.
 
 **¿Necesito una cuenta?**
-No. Abres la app y empiezas a ver.
+No. Abres la app y empiezas a ver. Solo OpenTV Web pide un código de invitación.
+
+**¿Qué tiene OpenTV Web?**
+Catálogo, perfiles y fuentes compatibles con el navegador. Las descargas, los torrents y las fuentes propias solo están en las apps de Windows y Android.
 
 **¿Cómo se actualiza?**
 OpenTV te avisa cuando hay una versión nueva y se actualiza en un par de clics.
